@@ -1,0 +1,126 @@
+@page
+@model MeetingRoomWeb.Pages.RoomsModel
+@{
+    ViewData["Title"] = "会议室管理";
+    ViewData["Active"] = "Rooms";
+}
+
+<section class="page-hero compact">
+    <div>
+        <span class="section-kicker">会议室管理</span>
+        <h2>维护会议室基础信息</h2>
+    </div>
+    <div class="hero-note">新增、编辑、删除会议室资源</div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="message">@Model.Message</div>
+}
+
+<section class="panel room-editor-panel">
+    <div class="panel-title-row">
+        <h3>会议室信息</h3>
+        <span>会议室名称不可重复</span>
+    </div>
+    <form method="post" class="form-grid room-form">
+        <input type="hidden" asp-for="RoomID" />
+        <div class="wide-field">
+            <label>会议室名称</label>
+            <input class="input" asp-for="RoomName" />
+        </div>
+        <div>
+            <label>容纳人数</label>
+            <input class="input" asp-for="Capacity" type="number" min="1" />
+        </div>
+        <div>
+            <label>所属楼栋</label>
+            <select asp-for="BuildingID" asp-items="Model.Buildings" data-enhanced-select></select>
+        </div>
+        <div>
+            <label>会议室类别</label>
+            <select asp-for="TypeID" asp-items="Model.RoomTypes" data-enhanced-select></select>
+        </div>
+        <div class="actions">
+            <button class="btn" asp-page-handler="Save">保存</button>
+            <a class="btn secondary" asp-page="/Rooms">清空</a>
+        </div>
+    </form>
+
+    <div class="resource-tools">
+        <form method="post" class="mini-form" onsubmit="return validateRequiredInput(this, '请输入楼栋名称。');">
+            <label>新增楼栋</label>
+            <input class="input" asp-for="NewBuildingName" placeholder="例如：实验楼" />
+            <button class="btn secondary" asp-page-handler="AddBuilding">添加</button>
+        </form>
+        <form method="post" class="mini-form" onsubmit="return validateRequiredInput(this, '请输入会议室类别名称。');">
+            <label>新增类别</label>
+            <input class="input" asp-for="NewTypeName" placeholder="例如：多功能会议室" />
+            <button class="btn secondary" asp-page-handler="AddRoomType">添加</button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function validateRequiredInput(form, message) {
+            const input = form.querySelector("input");
+            if (!input || input.value.trim()) {
+                return true;
+            }
+            alert(message);
+            input.focus();
+            return false;
+        }
+    </script>
+}
+
+<section class="panel schedule-panel">
+    <div class="panel-title-row">
+        <h3>会议室列表</h3>
+        <span>共 @Model.Rooms.Count 间会议室</span>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>序号</th>
+                <th>会议室名称</th>
+                <th>容纳人数</th>
+                <th>所属楼栋</th>
+                <th>会议室类别</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            @if (Model.Rooms.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="empty-cell">暂无会议室记录</td>
+                </tr>
+            }
+            else
+            {
+                @for (var i = 0; i < Model.Rooms.Count; i++)
+                {
+                    var room = Model.Rooms[i];
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td class="strong-cell">@room.RoomName</td>
+                        <td>@room.Capacity 人</td>
+                        <td>@room.BuildingName</td>
+                        <td><span class="status">@room.TypeName</span></td>
+                        <td class="row-actions">
+                            <a class="btn secondary" asp-page="/Rooms" asp-route-id="@room.RoomID">编辑</a>
+                            <form method="post" asp-page-handler="Delete" onsubmit="return confirm('确定删除这个会议室吗？');">
+                                <input type="hidden" name="id" value="@room.RoomID" />
+                                <button class="btn secondary">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

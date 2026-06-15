@@ -1,0 +1,60 @@
+@{
+    var userName = Context.Session.GetString("UserName");
+    var pageName = ViewContext.RouteData.Values["page"]?.ToString();
+    var isAuthPage = string.Equals(pageName, "/Login", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(pageName, "/Register", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - 会议室管理系统</title>
+    <link rel="stylesheet" href="~/css/site.css?ui=20260607j" />
+</head>
+<body class="@(isAuthPage ? "login-shell" : "app-shell")">
+    @if (isAuthPage)
+    {
+        @RenderBody()
+    }
+    else
+    {
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">MR</div>
+                <div>
+                    <strong>会议室管理系统</strong>
+                    <span>资源调度与预订</span>
+                </div>
+            </div>
+            <nav class="side-nav">
+                <a class="nav-link @(ViewData["Active"]?.ToString() == "Dashboard" ? "active" : "")" asp-page="/Index">首页总览</a>
+                <a class="nav-link @(ViewData["Active"]?.ToString() == "Rooms" ? "active" : "")" asp-page="/Rooms">会议室管理</a>
+                <a class="nav-link @(ViewData["Active"]?.ToString() == "Bookings" ? "active" : "")" asp-page="/Bookings">会议室预订</a>
+            </nav>
+            <div class="sidebar-foot">
+                <span>课程设计 Web 版</span>
+                <strong>MeetingRoomDB</strong>
+            </div>
+        </aside>
+        <section class="main">
+            <header class="topbar">
+                <div>
+                    <span class="topbar-eyebrow">Meeting Room Console</span>
+                    <h1>会议室管理工作台</h1>
+                </div>
+                <div class="userbar">
+                    <span>当前用户：@(string.IsNullOrWhiteSpace(userName) ? "未登录" : userName)</span>
+                    <a asp-page="/Logout">退出</a>
+                </div>
+            </header>
+            <main class="content">
+                @RenderBody()
+            </main>
+        </section>
+    }
+    <script src="~/js/custom-select.js?ui=20260607j"></script>
+    <script src="~/js/page-transitions.js?ui=20260607j"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,117 @@
+@page
+@model MeetingRoomWeb.Pages.BookingsModel
+@{
+    ViewData["Title"] = "会议室预订";
+    ViewData["Active"] = "Bookings";
+}
+
+<section class="page-hero compact">
+    <div>
+        <span class="section-kicker">会议室预订</span>
+        <h2>安排会议室使用时间</h2>
+    </div>
+    <div class="hero-note">系统会自动检查同日同时间段冲突</div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="message">@Model.Message</div>
+}
+
+<section class="panel booking-panel">
+    <div class="panel-title-row">
+        <h3>新增预订</h3>
+        <span>选择会议室、日期和时间段</span>
+    </div>
+    <form method="post" class="form-grid booking-form">
+        <div class="wide-field">
+            <label>会议室名称</label>
+            <select asp-for="RoomID" asp-items="Model.RoomOptions" data-enhanced-select></select>
+        </div>
+        <div class="date-picker" data-date-picker>
+            <label>预订日期</label>
+            <input type="hidden" asp-for="BookDate" value="@Model.BookDate.ToString("yyyy-MM-dd")" data-date-value />
+            <button class="date-trigger" type="button" data-date-trigger>
+                <span data-date-label>@Model.BookDate.ToString("yyyy/MM/dd")</span>
+                <span class="date-icon">日</span>
+            </button>
+            <div class="calendar-popover" data-calendar></div>
+        </div>
+        <div>
+            <label>时间段</label>
+            <select asp-for="TimeSlot" asp-items="Model.TimeSlots" data-enhanced-select></select>
+        </div>
+        <div class="actions booking-actions">
+            <button class="btn" asp-page-handler="Add">新增预订</button>
+            <a class="btn secondary" asp-page="/Bookings">刷新</a>
+        </div>
+    </form>
+</section>
+
+<section class="panel schedule-panel">
+    <div class="panel-title-row">
+        <h3>预订记录</h3>
+        <span>共 @Model.Bookings.Count 条记录</span>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>序号</th>
+                <th>预订用户</th>
+                <th>会议室名称</th>
+                <th>预订日期</th>
+                <th>时间段</th>
+                <th>状态</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            @if (Model.Bookings.Count == 0)
+            {
+                <tr>
+                    <td colspan="7" class="empty-cell">暂无预订记录</td>
+                </tr>
+            }
+            else
+            {
+                @for (var i = 0; i < Model.Bookings.Count; i++)
+                {
+                    var row = Model.Bookings[i];
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td>@row.UserName</td>
+                        <td class="strong-cell">@row.RoomName</td>
+                        <td>@row.BookDate.ToString("yyyy/M/d")</td>
+                        <td>@row.TimeSlot</td>
+                        <td><span class="status">@row.Status</span></td>
+                        <td class="row-actions">
+                            @if (row.Status == "已预订")
+                            {
+                                <form method="post" asp-page-handler="Status">
+                                    <input type="hidden" name="bookingId" value="@row.BookingID" />
+                                    <input type="hidden" name="status" value="已取消" />
+                                    <button class="btn secondary">取消</button>
+                                </form>
+                                <form method="post" asp-page-handler="Status">
+                                    <input type="hidden" name="bookingId" value="@row.BookingID" />
+                                    <input type="hidden" name="status" value="已完成" />
+                                    <button class="btn secondary">完成</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="muted">无需操作</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/date-picker.js?ui=20260607j"></script>
+}

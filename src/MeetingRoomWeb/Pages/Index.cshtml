@@ -1,0 +1,65 @@
+@page
+@model MeetingRoomWeb.Pages.IndexModel
+@{
+    ViewData["Title"] = "首页总览";
+    ViewData["Active"] = "Dashboard";
+}
+
+<section class="page-hero">
+    <div>
+        <span class="section-kicker">今日总览</span>
+        <h2>会议室资源运行状态</h2>
+    </div>
+    <div class="hero-note">查看会议室、预订记录和系统数据概况</div>
+</section>
+
+<section class="stats">
+    <div class="panel stat accent-blue"><span>用户</span><strong>@Model.UserCount</strong></div>
+    <div class="panel stat accent-green"><span>楼栋</span><strong>@Model.BuildingCount</strong></div>
+    <div class="panel stat accent-purple"><span>会议室</span><strong>@Model.RoomCount</strong></div>
+    <div class="panel stat accent-orange"><span>预订</span><strong>@Model.BookingCount</strong></div>
+</section>
+
+<section class="panel schedule-panel">
+    <div class="panel-title-row">
+        <h3>最近预订</h3>
+        <span>按预订日期倒序展示</span>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>序号</th>
+                <th>预订用户</th>
+                <th>会议室名称</th>
+                <th>预订日期</th>
+                <th>时间段</th>
+                <th>状态</th>
+            </tr>
+            </thead>
+            <tbody>
+            @if (Model.RecentBookings.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="empty-cell">暂无预订记录</td>
+                </tr>
+            }
+            else
+            {
+                @for (var i = 0; i < Model.RecentBookings.Count; i++)
+                {
+                    var row = Model.RecentBookings[i];
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td>@row.UserName</td>
+                        <td>@row.RoomName</td>
+                        <td>@row.BookDate.ToString("yyyy/M/d")</td>
+                        <td>@row.TimeSlot</td>
+                        <td><span class="status">@row.Status</span></td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,33 @@
+@page
+@model MeetingRoomWeb.Pages.LoginModel
+@{
+    ViewData["Title"] = "登录";
+}
+
+<form method="post" class="login-card">
+    <div class="auth-title">
+        <span>Meeting Room Console</span>
+        <h1>会议室管理系统</h1>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="message">@Model.ErrorMessage</div>
+    }
+    @if (TempData["RegisterSuccess"] is string successMessage)
+    {
+        <div class="message success">@successMessage</div>
+    }
+    <div class="field">
+        <label>用户名</label>
+        <input class="input" asp-for="UserName" autocomplete="username" />
+    </div>
+    <div class="field">
+        <label>密码</label>
+        <input class="input" asp-for="Password" type="password" autocomplete="current-password" />
+    </div>
+    <button class="btn" type="submit">登录</button>
+    <div class="auth-links">
+        <span>还没有账号？</span>
+        <a asp-page="/Register">立即注册</a>
+    </div>
+</form>
